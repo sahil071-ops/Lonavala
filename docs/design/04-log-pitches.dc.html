@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log pitches</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#14171a}a:hover{color:#2349e0}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #2349e0;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #14171a; font-family: Barlow, system-ui, sans-serif; font-size: 16px; font-weight: 500; display: flex; flex-direction: column">
+<div style="flex: none; background: #14171a; color: #ffffff; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 6px">
+<a href="Main.dc.html" style="align-self: flex-start; height: 44px; display: flex; align-items: center; gap: 6px; color: #ffffff; text-decoration: none; font-weight: 600"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>Back to the wall</a>
+<h1 style="margin: 0; font-size: 40px; line-height: 0.95; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">Duke's Nose Classic</h1><div style="font-size: 16px; color: #d5dade">Helmet on. Anchors 2 and 4 are easy to miss.</div></div>
+<div style="flex: 1; min-height: 0; padding: 12px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 18px; font-weight: 700">Pick how, then tap pitches</h2><button onClick="{{swap}}" style="height: 44px; padding: 0 12px; border: 2px solid #14171a; border-radius: 10px; background: #ffffff; font-size: 16px; font-weight: 700">Swap leads</button></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{brushes}}" as="b" hint-placeholder-count="6"><button onClick="{{b.pick}}" aria-pressed="{{b.on}}" style="height: 44px; padding: 0 8px; border-radius: 10px; border: 2px solid #14171a; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 16px; font-weight: 700; background: {{b.bg}}; color: {{b.fg}}">{{b.name}}</button></sc-for></div>
+<div style="display: grid; grid-template-columns: 62px repeat(4, minmax(0, 1fr)); gap: 5px; align-items: end; font-size: 16px; font-weight: 700"><span></span><sc-for list="{{names}}" as="n" hint-placeholder-count="4"><span style="text-align: center">{{n}}</span></sc-for></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: 62px repeat(4, minmax(0, 1fr)); gap: 5px; align-items: center"><div style="line-height: 1"><div style="font-size: 22px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">P{{r.n}}</div><div style="font-size: 15px; color: #4d565e">{{r.g}}</div></div><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="4"><button onClick="{{c.tap}}" aria-label="{{c.label}}" style="height: 48px; padding: 0; border: 2px solid {{c.bd}}; border-radius: 10px; font-size: 14px; font-weight: 700; background: {{c.bg}}; color: {{c.fg}}">{{c.text}}</button></sc-for></div></sc-for>
+<div style="display: grid; grid-template-columns: 62px repeat(4, minmax(0, 1fr)); gap: 5px; align-items: baseline"><span style="font-size: 15px; color: #4d565e">Points</span><sc-for list="{{tot}}" as="t" hint-placeholder-count="4"><span style="text-align: center; font-size: 24px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{t}}</span></sc-for></div>
+</div>
+<div style="flex: none; background: #e4ff3a; padding: 12px 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px"><div><div style="font-size: 46px; line-height: 0.85; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{total}}</div><div style="font-size: 15px; font-weight: 600; margin-top: 6px">points for the team</div></div><a href="Logged.dc.html" style="flex: none; width: 190px; height: 56px; border-radius: 10px; background: #14171a; color: #ffffff; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700">Log climb</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const G = [['5c', 10, 6, 3], ['5c', 10, 6, 3], ['5c', 10, 6, 3], ['6b+', 15, 9, 4.75], ['5a', 6, 3.5, 2]], MULT = [0, 1, 1.5, 1.5, 1.75, 2];
+const KIND = { led: ['Led', '#14171a', '#ffffff'], os: ['Onsight', '#2349e0', '#ffffff'], fol: ['Followed', '#c9d0d6', '#14171a'], rest: ['One rest', '#ffffff', '#14171a'], gear: ['On gear', '#ffe3d6', '#14171a'] };
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { brush: 'led', c: [['led', 'fol', 'led', 'fol', 'led'], ['fol', 'led', 'fol', 'led', 'fol'], ['', '', '', '', ''], ['', '', '', '', '']] }; }
+  renderVals() {
+    const { brush, c } = this.state, names = ['You', 'Asha', 'Kabir', 'Meera'];
+    const pts = (p) => { const n = p.filter(Boolean).length; return p.reduce((a, k, i) => a + (k === 'led' ? G[i][1] : k === 'os' ? G[i][1] + G[i][3] : k === 'fol' ? G[i][2] : k === 'rest' ? G[i][2] / 2 : 0), 0) * MULT[n]; };
+    const all = c.map(pts);
+    return {
+      names, tot: all.map((x) => x || '–'), total: all.reduce((a, b) => a + b, 0),
+      swap: () => this.setState({ c: c.map((p, i) => i > 1 ? p : p.map((_, k) => (k + i) % 2 ? 'fol' : 'led')) }),
+      brushes: [...Object.keys(KIND), ''].map((k) => ({ name: k ? KIND[k][0] : 'Clear', on: brush === k, bg: brush === k ? '#e4ff3a' : '#ffffff', fg: '#14171a', pick: () => this.setState({ brush: k }) })),
+      rows: [4, 3, 2, 1, 0].map((i) => ({ n: i + 1, g: G[i][0], cells: c.map((p, j) => { const k = KIND[p[i]]; return { text: k ? k[0] : '', bg: k ? k[1] : '#ffffff', fg: k ? k[2] : '#14171a', bd: k ? '#14171a' : '#aeb6bd', label: names[j] + ', pitch ' + (i + 1) + ', ' + (k ? k[0] : 'not climbed'), tap: () => this.setState({ c: c.map((x, m) => m === j ? x.map((y, l) => l === i ? (y === brush ? '' : brush) : y) : x) }) }; }) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

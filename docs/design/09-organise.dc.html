@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Organise</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#14171a}a:hover{color:#2349e0}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #2349e0;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #14171a; font-family: Barlow, system-ui, sans-serif; font-size: 16px; font-weight: 500; display: flex; flex-direction: column">
+<div style="flex: none; background: #14171a; color: #ffffff; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 6px">
+<a href="Me.dc.html" style="align-self: flex-start; height: 44px; display: flex; align-items: center; gap: 6px; color: #ffffff; text-decoration: none; font-weight: 600"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>My climbs</a>
+<h1 style="margin: 0; font-size: 40px; line-height: 0.95; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">Organise</h1></div>
+<div style="flex: none; padding: 16px; background: {{bg}}; display: flex; flex-direction: column; gap: 12px"><div><div style="font-size: 34px; line-height: 1; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{state}}</div><div style="margin-top: 4px; font-size: 16px; line-height: 1.4">{{line}}</div></div><button onClick="{{flip}}" style="height: 54px; border: 0; border-radius: 10px; background: #14171a; color: #ffffff; font-size: 19px; font-weight: 700">{{act}}</button></div>
+<div style="flex: 1; padding: 4px 16px; display: flex; flex-direction: column">
+<a href="People.dc.html" style="min-height: 84px; box-sizing: border-box; padding: 12px 0; border-bottom: 1.5px solid #d9dde0; color: #14171a; text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span><span style="display: block; font-size: 28px; line-height: 1.05; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">People and codes</span><span style="display: block; margin-top: 3px; font-size: 16px; color: #4d565e">3 teams, 12 climbers, 2 codes not sent</span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></a>
+<a href="Rules.dc.html" style="min-height: 84px; box-sizing: border-box; padding: 12px 0; border-bottom: 1.5px solid #d9dde0; color: #14171a; text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span><span style="display: block; font-size: 28px; line-height: 1.05; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">Routes and scoring</span><span style="display: block; margin-top: 3px; font-size: 16px; color: #4d565e">20 routes at 3 crags, 1 closed</span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></a>
+<a href="Climbs.dc.html" style="min-height: 84px; box-sizing: border-box; padding: 12px 0; border-bottom: 1.5px solid #d9dde0; color: #14171a; text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span><span style="display: block; font-size: 28px; line-height: 1.05; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">Climbs</span><span style="display: block; margin-top: 3px; font-size: 16px; color: #4d565e">Fix, remove or restore anything logged</span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg></a>
+<div style="padding: 16px 0; display: flex; gap: 10px"><button style="height: 46px; padding: 0 14px; border: 2px solid #14171a; border-radius: 10px; background: #ffffff; font-size: 16px; font-weight: 700; flex: 1">Export results</button><button style="height: 46px; padding: 0 14px; border: 2px solid #14171a; border-radius: 10px; background: #ffffff; font-size: 16px; font-weight: 700; flex: 1">Dates and name</button></div>
+</div>
+<nav aria-label="Main" style="flex: none; margin-top: auto; background: #14171a; padding: 8px 10px 14px; display: flex; gap: 6px">
+<a href="Main.dc.html" style="flex: 1; height: 52px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 700; color: #ffffff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 9 7l4 7 3-5 5 11z"></path></svg>Wall</a>
+<a href="Board.dc.html" style="flex: 1; height: 52px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 700; color: #ffffff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V11M12 20V4M18 20v-6"></path></svg>Board</a>
+<a href="Me.dc.html" style="flex: 1; height: 52px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 700; background: #e4ff3a; color: #14171a"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>Me</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: true }; }
+  renderVals() { const o = this.state.open; return { bg: o ? '#e4ff3a' : '#c9d0d6', state: o ? 'Logging is open' : 'Results are locked', line: o ? 'Closes by itself at the deadline: Sunday, 5:00 pm.' : 'Nobody can log or change climbs. You can reopen it.', act: o ? 'Lock the results now' : 'Reopen logging', flip: () => this.setState({ open: !o }) }; }
+}
+</script>
+</body>
+</html>

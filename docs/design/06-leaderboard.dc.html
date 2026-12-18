@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Leaderboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#14171a}a:hover{color:#2349e0}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #2349e0;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #14171a; font-family: Barlow, system-ui, sans-serif; font-size: 16px; font-weight: 500; display: flex; flex-direction: column">
+<div style="flex: none; background: #14171a; color: #ffffff; padding: 20px 16px 14px; display: flex; flex-direction: column; gap: 14px"><h1 style="margin: 0; font-size: 40px; line-height: 0.95; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">Slab Happy lead by 6.5</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: #353b41"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 44px; border: 0; border-radius: 9px; font-size: 17px; font-weight: 700; background: {{t.bg}}; color: {{t.fg}}">{{t.name}}</button></sc-for></div></div>
+<sc-if value="{{teams}}" hint-placeholder-val="{{ true }}"><div style="flex: 1; min-height: 0; overflow-y: auto">
+<sc-for list="{{T}}" as="t" hint-placeholder-count="3"><div style="padding: 16px; border-bottom: 1.5px solid #d9dde0; background: {{t.bg}}">
+<div style="display: flex; align-items: baseline; gap: 12px"><span style="width: 22px; font-size: 34px; line-height: 1; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{t.k}}</span><h2 style="margin: 0; flex: 1; font-size: 30px; line-height: 1; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{t.name}}</h2><span style="font-size: 46px; line-height: 0.9; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{t.p}}</span></div>
+<div style="margin: 12px 0 10px 34px; height: 14px; display: flex; gap: 2px"><sc-for list="{{t.m}}" as="m" hint-placeholder-count="4"><div style="width: {{m.w}}; background: {{m.c}}"></div></sc-for></div>
+<div style="margin-left: 34px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; row-gap: 4px; font-size: 16px"><sc-for list="{{t.m}}" as="m" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between"><span>{{m.n}}</span><b style="font-weight: 700">{{m.p}}</b></div></sc-for></div>
+<div style="margin: 8px 0 0 34px; font-size: 15px; color: #3f474e">{{t.at}}</div>
+</div></sc-for>
+<div style="padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-size: 14px; color: #4d565e">Sample names and scores</span><a href="CheckIn.dc.html" style="flex: none; height: 46px; padding: 0 18px; border-radius: 10px; background: #14171a; color: #ffffff; text-decoration: none; display: flex; align-items: center; font-size: 17px; font-weight: 700">Check in</a></div></div></sc-if>
+<sc-if value="{{climbers}}" hint-placeholder-val="{{ false }}"><div style="flex: 1; min-height: 0; overflow-y: auto">
+<sc-for list="{{C}}" as="c" hint-placeholder-count="12"><div style="min-height: 56px; box-sizing: border-box; padding: 6px 16px; border-bottom: 1.5px solid #d9dde0; display: flex; align-items: center; gap: 12px; background: {{c.bg}}"><span style="width: 28px; font-size: 26px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{c.k}}</span><div style="flex: 1"><div style="font-size: 18px; font-weight: 700; line-height: 1.15">{{c.n}}</div><div style="font-size: 14px; color: #3f474e">{{c.t}}</div></div><span style="font-size: 30px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{c.p}}</span></div></sc-for></div></sc-if>
+<nav aria-label="Main" style="flex: none; margin-top: auto; background: #14171a; padding: 8px 10px 14px; display: flex; gap: 6px">
+<a href="Main.dc.html" style="flex: 1; height: 52px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 700; color: #ffffff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 9 7l4 7 3-5 5 11z"></path></svg>Wall</a>
+<a href="Board.dc.html" style="flex: 1; height: 52px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 700; background: #e4ff3a; color: #14171a"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V11M12 20V4M18 20v-6"></path></svg>Board</a>
+<a href="Me.dc.html" style="flex: 1; height: 52px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 700; color: #ffffff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>Me</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const TEAMS = [['Slab Happy', 'At Waghdhundi, 2:40 pm', [['You', 61], ['Asha', 48.5], ['Kabir', 39], ['Meera', 27.5]]], ['Jug Life', 'At Missing Links, 2:15 pm', [['Dev', 64], ['Isha', 45.5], ['Nikhil', 33], ['Zoya', 27]]], ['Crimp Squad', "At Duke's Nose, 11:05 am", [['Farah', 55], ['Jai', 40], ['Lata', 31], ['Omkar', 18.5]]]];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { v: 'Teams' }; }
+  renderVals() {
+    const v = this.state.v, sum = (m) => m.reduce((a, x) => a + x[1], 0), top = sum(TEAMS[0][2]), tone = ['#14171a', '#4a535b', '#78828a', '#a4adb4'];
+    return {
+      teams: v === 'Teams', climbers: v !== 'Teams',
+      tabs: ['Teams', 'Climbers'].map((n) => ({ name: n, on: n === v, bg: n === v ? '#ffffff' : 'transparent', fg: n === v ? '#14171a' : '#ffffff', pick: () => this.setState({ v: n }) })),
+      T: TEAMS.map((t, i) => ({ k: i + 1, name: t[0], at: t[1], p: sum(t[2]), bg: i ? '#ffffff' : '#e4ff3a', m: t[2].map((m, j) => ({ n: m[0], p: m[1], w: (m[1] / top * 100) + '%', c: tone[j] })) })),
+      C: TEAMS.flatMap((t) => t[2].map((m) => ({ n: m[0], p: m[1], t: t[0] }))).sort((a, b) => b.p - a.p).map((c, i) => ({ ...c, k: i + 1, bg: c.n === 'You' ? '#e4ff3a' : '#ffffff' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

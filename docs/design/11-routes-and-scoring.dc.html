@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Routes and scoring</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#14171a}a:hover{color:#2349e0}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #2349e0;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #14171a; font-family: Barlow, system-ui, sans-serif; font-size: 16px; font-weight: 500; display: flex; flex-direction: column">
+<div style="flex: none; background: #14171a; color: #ffffff; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 6px">
+<a href="Organise.dc.html" style="align-self: flex-start; height: 44px; display: flex; align-items: center; gap: 6px; color: #ffffff; text-decoration: none; font-weight: 600"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>Organise</a>
+<h1 style="margin: 0; font-size: 40px; line-height: 0.95; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">Routes and scoring</h1><div style="font-size: 16px; color: #d5dade">Any change rescores every climb</div></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 46px; padding: 0; border: 2px solid #14171a; border-radius: 10px; font-size: 16px; font-weight: 700; background: {{t.bg}}">{{t.name}}</button></sc-for></div>
+<div style="display: flex; align-items: center; justify-content: space-between"><div><div style="font-size: 18px; font-weight: 700">Crag multiplier</div><div style="font-size: 15px; color: #4d565e">Higher for a harder approach</div></div><div style="display: flex; align-items: center; gap: 4px"><button onClick="{{less}}" aria-label="Lower the multiplier" style="width: 46px; height: 46px; border: 2px solid #14171a; border-radius: 10px; background: #ffffff; font-size: 24px; font-weight: 700">−</button><span style="width: 62px; text-align: center; font-size: 30px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">× {{mult}}</span><button onClick="{{more}}" aria-label="Raise the multiplier" style="width: 46px; height: 46px; border: 2px solid #14171a; border-radius: 10px; background: #ffffff; font-size: 24px; font-weight: 700">+</button></div></div>
+<div style="border-top: 2px solid #14171a"><sc-for list="{{routes}}" as="r" hint-placeholder-count="9"><div style="min-height: 54px; border-bottom: 1.5px solid #d9dde0; display: flex; align-items: center; gap: 10px"><span style="width: 56px; font-size: 22px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{r.g}}</span><span style="flex: 1; font-size: 17px; font-weight: 600">{{r.name}}</span><span style="font-size: 24px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{r.p}}</span><button onClick="{{r.tap}}" aria-label="{{r.label}}" style="width: 74px; height: 44px; padding: 0; border: 2px solid #14171a; border-radius: 10px; font-size: 15px; font-weight: 700; background: {{r.bg}}">{{r.state}}</button></div></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><button style="height: 46px; padding: 0 14px; border: 2px solid #14171a; border-radius: 10px; background: #ffffff; font-size: 16px; font-weight: 700; height: 54px">Add a route</button><button style="height: 46px; padding: 0 14px; border: 2px solid #14171a; border-radius: 10px; background: #ffffff; font-size: 16px; font-weight: 700; height: 54px">Points per grade</button></div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const R = {"Waghdhundi": [["5b", "Aao Climb Kare!", 8], ["5c", "Unnamed Lead Route", 10], ["5c", "Unnamed Lead Route 2", 10], ["6b+", "Welcome to Waghdhundi", 15], ["6b", "Godfather", 14], ["6b", "Crab Walk", 14], ["6b", "Under Mantra", 14], ["5c", "Slow Life", 10], ["5c", "No Age Bar", 10], ["5b+", "Rani Kutty", 9]], "Missing Links": [["5c", "Cutting Chai", 10], ["5c+", "Shoulder Boulders", 11], ["6a+", "Shake a Leg", 13], ["6b", "Viper", 14], ["6b/b+", "Cornflakes", 14.5], ["6b", "Flyrock", 14], ["6a+", "Ho Jayega", 13], ["6a", "Meteor Shower", 12], ["6b+", "Fearless", 15]], "Duke's Nose": [["6b+", "Duke's Nose Classic", 102]]};
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { c: 'Missing Links', m: { Waghdhundi: 10, 'Missing Links': 10, "Duke's Nose": 10 }, shut: { Fearless: true } }; }
+  renderVals() {
+    const { c, m, shut } = this.state, step = (d) => () => this.setState({ m: { ...m, [c]: Math.max(10, Math.min(20, m[c] + d)) } });
+    return {
+      mult: m[c] / 10, less: step(-1), more: step(1),
+      tabs: Object.keys(R).map((n) => ({ name: n, on: n === c, bg: n === c ? '#e4ff3a' : '#ffffff', pick: () => this.setState({ c: n }) })),
+      routes: R[c].map(([g, name, p]) => ({ g, name, p: Math.round(p * m[c] * 10) / 100, state: shut[name] ? 'Closed' : 'Open', bg: shut[name] ? '#c9d0d6' : '#e4ff3a', label: name + (shut[name] ? ', closed. Open it' : ', open. Close it'), tap: () => this.setState({ shut: { ...shut, [name]: !shut[name] } }) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

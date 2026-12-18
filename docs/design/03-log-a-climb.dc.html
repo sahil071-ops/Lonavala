@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log a climb</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#14171a}a:hover{color:#2349e0}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #2349e0;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #14171a; font-family: Barlow, system-ui, sans-serif; font-size: 16px; font-weight: 500; display: flex; flex-direction: column">
+<div style="flex: none; background: #14171a; color: #ffffff; padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 8px">
+<a href="Main.dc.html" style="align-self: flex-start; height: 44px; display: flex; align-items: center; gap: 6px; color: #ffffff; text-decoration: none; font-weight: 600"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>Back to the wall</a>
+<div style="display: flex; align-items: flex-end; justify-content: space-between"><h1 style="margin: 0; font-size: 44px; line-height: 0.95; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">Godfather</h1><span style="font-size: 36px; line-height: 1; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">6b</span></div>
+</div>
+<div style="flex: 1; min-height: 0; padding: 14px 16px 0; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Who climbed it, and how?</h2>
+<sc-for list="{{team}}" as="t" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1.5px solid #d9dde0">
+<div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; line-height: 1.2"><span>{{t.name}}</span><span>{{t.pts}}</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"><sc-for list="{{t.pills}}" as="p" hint-placeholder-count="3"><button onClick="{{p.tap}}" disabled="{{p.off}}" aria-pressed="{{p.on}}" style="height: 46px; border-radius: 10px; border: 2px solid {{p.bd}}; font-size: 17px; font-weight: 700; background: {{p.bg}}; color: {{p.fg}}">{{p.text}}</button></sc-for></div>
+</div></sc-for>
+<div style="display: flex; align-items: center; justify-content: space-between"><div><div style="font-size: 18px; font-weight: 700">Times done</div><div style="font-size: 15px; color: #4d565e">Up to 3 laps score</div></div>
+<div style="display: flex; align-items: center; gap: 6px"><button onClick="{{less}}" aria-label="One lap fewer" style="width: 48px; height: 48px; border: 2px solid #14171a; border-radius: 10px; background: #ffffff; font-size: 26px; font-weight: 700; line-height: 1">−</button><span style="width: 44px; text-align: center; font-size: 32px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{laps}}</span><button onClick="{{more}}" aria-label="One lap more" style="width: 48px; height: 48px; border: 2px solid #14171a; border-radius: 10px; background: #ffffff; font-size: 26px; font-weight: 700; line-height: 1">+</button></div></div>
+</div>
+<div style="flex: none; background: #e4ff3a; padding: 12px 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px"><div><div style="font-size: 50px; line-height: 0.85; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{total}}</div><div style="font-size: 15px; font-weight: 600; margin-top: 6px">points for the team</div></div><a href="Logged.dc.html" style="flex: none; width: 190px; height: 58px; border-radius: 10px; background: #14171a; color: #ffffff; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700">Log climb</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { laps: 1, r: [{ s: 'lead' }, {}, {}, {}] }; }
+  renderVals() {
+    const { laps, r } = this.state, names = ['You', 'Asha', 'Kabir', 'Meera'];
+    const pts = (x) => !x.s ? 0 : x.s === 'lead' ? 14 * laps + (x.k ? 4.5 : 0) : 8.5 * (x.k ? 0.5 : 1) * laps;
+    const put = (i, v) => this.setState({ r: r.map((x, j) => j === i ? v : x) });
+    const pill = (text, on, off, tap) => ({ text, on, off, tap, bg: on ? '#14171a' : '#ffffff', fg: on ? '#ffffff' : off ? '#6a737b' : '#14171a', bd: off ? '#d9dde0' : '#14171a' });
+    return {
+      laps, less: () => this.setState({ laps: Math.max(1, laps - 1) }), more: () => this.setState({ laps: Math.min(3, laps + 1) }),
+      total: r.reduce((a, x) => a + pts(x), 0),
+      team: r.map((x, i) => ({ name: names[i], pts: x.s ? pts(x) : '', pills: [
+        pill('Lead', x.s === 'lead', false, () => put(i, x.s === 'lead' ? {} : { s: 'lead' })),
+        pill('Top-rope', x.s === 'tr', false, () => put(i, x.s === 'tr' ? {} : { s: 'tr' })),
+        pill(x.s === 'tr' ? 'One rest' : 'Onsight', !!x.k, !x.s, () => put(i, { ...x, k: !x.k })) ] })),
+    };
+  }
+}
+</script>
+</body>
+</html>

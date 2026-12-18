@@ -1,0 +1,315 @@
+[
+ {
+  "name": "Lead",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Godfather",
+    "style": "lead"
+   }
+  ],
+  "expected": 14.0
+ },
+ {
+  "name": "Onsight lead",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Godfather",
+    "style": "lead",
+    "onsight": true
+   }
+  ],
+  "expected": 18.5
+ },
+ {
+  "name": "Top-rope",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Godfather",
+    "style": "toprope"
+   }
+  ],
+  "expected": 8.5
+ },
+ {
+  "name": "Top-rope with one rest",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Godfather",
+    "style": "toprope",
+    "rested": true
+   }
+  ],
+  "expected": 4.25
+ },
+ {
+  "name": "Three leads of an easy route",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Rani Kutty",
+    "style": "lead",
+    "laps": 3
+   }
+  ],
+  "expected": 27.0
+ },
+ {
+  "name": "Onsight bonus counts on one lap only",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Rani Kutty",
+    "style": "lead",
+    "onsight": true,
+    "laps": 3
+   }
+  ],
+  "expected": 29.75
+ },
+ {
+  "name": "Cap: five leads across two logs count three",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Rani Kutty",
+    "style": "lead",
+    "laps": 3
+   },
+   {
+    "route": "Rani Kutty",
+    "style": "lead",
+    "laps": 2
+   }
+  ],
+  "expected": 27.0
+ },
+ {
+  "name": "Cap keeps the best three, not the first three",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Viper",
+    "style": "toprope",
+    "laps": 3
+   },
+   {
+    "route": "Viper",
+    "style": "lead",
+    "laps": 2
+   }
+  ],
+  "expected": 36.5
+ },
+ {
+  "name": "Onsight ignored after an earlier ascent",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Viper",
+    "style": "toprope"
+   },
+   {
+    "route": "Viper",
+    "style": "lead",
+    "onsight": true
+   }
+  ],
+  "expected": 22.5
+ },
+ {
+  "name": "Onsight counts if the earlier ascent was removed",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Viper",
+    "style": "toprope",
+    "removed": true
+   },
+   {
+    "route": "Viper",
+    "style": "lead",
+    "onsight": true
+   }
+  ],
+  "expected": 18.5
+ },
+ {
+  "name": "Slash grade",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Cornflakes",
+    "style": "lead"
+   }
+  ],
+  "expected": 14.5
+ },
+ {
+  "name": "Crag multiplier",
+  "cragMultiplier": 1.1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Cornflakes",
+    "style": "lead"
+   }
+  ],
+  "expected": 15.95
+ },
+ {
+  "name": "Duke's Nose all led",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Duke's Nose Classic (Nagphani)",
+    "pitches": [
+     "led",
+     "led",
+     "led",
+     "led",
+     "led"
+    ]
+   }
+  ],
+  "expected": 102.0
+ },
+ {
+  "name": "Duke's Nose all onsight",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Duke's Nose Classic (Nagphani)",
+    "pitches": [
+     "onsight",
+     "onsight",
+     "onsight",
+     "onsight",
+     "onsight"
+    ]
+   }
+  ],
+  "expected": 133.5
+ },
+ {
+  "name": "Duke's Nose all followed",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Duke's Nose Classic (Nagphani)",
+    "pitches": [
+     "followed",
+     "followed",
+     "followed",
+     "followed",
+     "followed"
+    ]
+   }
+  ],
+  "expected": 61.0
+ },
+ {
+  "name": "Swapped leads, climber one",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Duke's Nose Classic (Nagphani)",
+    "pitches": [
+     "led",
+     "followed",
+     "led",
+     "followed",
+     "led"
+    ]
+   }
+  ],
+  "expected": 82.0
+ },
+ {
+  "name": "Swapped leads, climber two",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Duke's Nose Classic (Nagphani)",
+    "pitches": [
+     "followed",
+     "led",
+     "followed",
+     "led",
+     "followed"
+    ]
+   }
+  ],
+  "expected": 81.0
+ },
+ {
+  "name": "Crux on gear still counts as a pitch",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Duke's Nose Classic (Nagphani)",
+    "pitches": [
+     "led",
+     "led",
+     "led",
+     "gear",
+     "led"
+    ]
+   }
+  ],
+  "expected": 72.0
+ },
+ {
+  "name": "Partial: first two pitches led",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Duke's Nose Classic (Nagphani)",
+    "pitches": [
+     "led",
+     "led",
+     "none",
+     "none",
+     "none"
+    ]
+   }
+  ],
+  "expected": 30.0
+ },
+ {
+  "name": "One pitch only",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Duke's Nose Classic (Nagphani)",
+    "pitches": [
+     "led",
+     "none",
+     "none",
+     "none",
+     "none"
+    ]
+   }
+  ],
+  "expected": 10.0
+ },
+ {
+  "name": "Followed with a rest on one pitch",
+  "cragMultiplier": 1,
+  "entriesInTimeOrder": [
+   {
+    "route": "Duke's Nose Classic (Nagphani)",
+    "pitches": [
+     "followed",
+     "followed",
+     "followed",
+     "rest",
+     "followed"
+    ]
+   }
+  ],
+  "expected": 52.0
+ }
+]

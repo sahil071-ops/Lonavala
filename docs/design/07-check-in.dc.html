@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Check in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#14171a}a:hover{color:#2349e0}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #2349e0;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #14171a; font-family: Barlow, system-ui, sans-serif; font-size: 16px; font-weight: 500; display: flex; flex-direction: column">
+<div style="flex: none; background: #14171a; color: #ffffff; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 6px">
+<a href="Board.dc.html" style="align-self: flex-start; height: 44px; display: flex; align-items: center; gap: 6px; color: #ffffff; text-decoration: none; font-weight: 600"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>Leaderboard</a>
+<h1 style="margin: 0; font-size: 40px; line-height: 0.95; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">Where is Slab Happy?</h1><div style="font-size: 16px; color: #d5dade">Last seen at Waghdhundi, 2:40 pm</div></div>
+<div style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{places}}" as="p" hint-placeholder-count="4"><button onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="height: 84px; padding: 0 18px; border: 2px solid #14171a; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; text-align: left; background: {{p.bg}}"><span style="font-size: 30px; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{p.name}}</span><span style="font-size: 15px; font-weight: 600">{{p.who}}</span></button></sc-for>
+<label for="note" style="margin-top: 8px; font-size: 18px; font-weight: 700">Note <span style="font-weight: 500; color: #4d565e">(optional)</span></label>
+<input id="note" type="text" placeholder="Back by 5" style="height: 54px; box-sizing: border-box; border: 2px solid #14171a; border-radius: 10px; padding: 0 14px; font-family: inherit; font-size: 18px; color: #14171a; background: #ffffff">
+</div>
+<div style="flex: none; padding: 0 16px 22px; display: grid; grid-template-columns: 2fr 1fr; gap: 10px"><a href="Board.dc.html" style="height: 58px; border-radius: 10px; background: #2349e0; color: #ffffff; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700">We're here</a><a href="Board.dc.html" style="height: 58px; box-sizing: border-box; border: 2px solid #14171a; border-radius: 10px; color: #14171a; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">We've left</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { p: 'Missing Links' }; }
+  renderVals() { return { places: [['Waghdhundi', ''], ['Missing Links', 'Jug Life'], ["Duke's Nose", 'Crimp Squad'], ['Base camp', '']].map(([name, who]) => ({ name, who: who && who + ' here', on: name === this.state.p, bg: name === this.state.p ? '#e4ff3a' : '#ffffff', pick: () => this.setState({ p: name }) })) }; }
+}
+</script>
+</body>
+</html>

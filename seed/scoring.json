@@ -1,0 +1,78 @@
+{
+ "grades": {
+  "5a": {
+   "lead": 6,
+   "topRope": 3.5,
+   "onsightLead": 2
+  },
+  "5b": {
+   "lead": 8,
+   "topRope": 4.5,
+   "onsightLead": 2.5
+  },
+  "5b+": {
+   "lead": 9,
+   "topRope": 5.25,
+   "onsightLead": 2.75
+  },
+  "5c": {
+   "lead": 10,
+   "topRope": 6,
+   "onsightLead": 3
+  },
+  "5c+": {
+   "lead": 11,
+   "topRope": 6.5,
+   "onsightLead": 3.5
+  },
+  "6a": {
+   "lead": 12,
+   "topRope": 7,
+   "onsightLead": 4
+  },
+  "6a+": {
+   "lead": 13,
+   "topRope": 7.75,
+   "onsightLead": 4.25
+  },
+  "6b": {
+   "lead": 14,
+   "topRope": 8.5,
+   "onsightLead": 4.5
+  },
+  "6b/b+": {
+   "lead": 14.5,
+   "topRope": 8.75,
+   "onsightLead": 4.5
+  },
+  "6b+": {
+   "lead": 15,
+   "topRope": 9,
+   "onsightLead": 4.75
+  },
+  "6c": {
+   "lead": 16,
+   "topRope": 9.5,
+   "onsightLead": 5
+  },
+  "6c+": {
+   "lead": 17,
+   "topRope": 10.25,
+   "onsightLead": 5.25
+  },
+  "7a": {
+   "lead": 18,
+   "topRope": 11,
+   "onsightLead": 5.5
+  }
+ },
+ "pitchMultipliers": [
+  1,
+  1.5,
+  1.5,
+  1.75,
+  2
+ ],
+ "restFactor": 0.5,
+ "lapCap": 3
+}

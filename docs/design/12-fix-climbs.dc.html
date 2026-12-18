@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Climbs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#14171a}a:hover{color:#2349e0}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #2349e0;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #ffffff; color: #14171a; font-family: Barlow, system-ui, sans-serif; font-size: 16px; font-weight: 500; display: flex; flex-direction: column">
+<div style="flex: none; background: #14171a; color: #ffffff; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 6px">
+<a href="Organise.dc.html" style="align-self: flex-start; height: 44px; display: flex; align-items: center; gap: 6px; color: #ffffff; text-decoration: none; font-weight: 600"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>Organise</a>
+<h1 style="margin: 0; font-size: 40px; line-height: 0.95; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">Climbs</h1><div style="font-size: 16px; color: #d5dade">Newest first. Nothing is ever deleted.</div></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 16px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5"><div style="padding: 14px 0; border-bottom: 1.5px solid #d9dde0; display: flex; flex-direction: column; gap: 8px; color: {{r.fg}}">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px"><h2 style="margin: 0; font-size: 26px; line-height: 1; text-decoration: {{r.line}}; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{r.name}}</h2><span style="font-size: 26px; line-height: 1; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700">{{r.p}}</span></div>
+<div style="font-size: 16px; line-height: 1.4">{{r.who}}<br>{{r.when}}</div>
+<div style="display: flex; gap: 8px"><button style="height: 46px; padding: 0 14px; border: 2px solid #14171a; border-radius: 10px; background: #ffffff; font-size: 16px; font-weight: 700; height: 44px">Edit</button><button onClick="{{r.tap}}" style="height: 46px; padding: 0 14px; border: 2px solid #14171a; border-radius: 10px; background: #ffffff; font-size: 16px; font-weight: 700; height: 44px">{{r.act}}</button></div></div></sc-for>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const C = [['Godfather', 14, 'Slab Happy: you, lead', 'Logged by you, 2:38 pm'], ['Viper', 22.5, 'Jug Life: Dev, lead; Isha, top-rope', 'Logged by Dev, 2:12 pm'], ['Cutting Chai', 22, 'Jug Life: Nikhil, lead; Zoya, top-rope twice', 'Logged by Dev, 1:45 pm'], ['Rani Kutty', 18, 'Slab Happy: you, lead twice', 'Logged by you, 1:20 pm'], ['Cutting Chai', 22, 'Jug Life: Nikhil, lead; Zoya, top-rope twice', 'Logged by Isha, 1:44 pm. Same climb logged twice?']];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { off: { 4: true } }; }
+  renderVals() { const { off } = this.state; return { rows: C.map(([name, p, who, when], i) => ({ name, p: off[i] ? 'Removed' : p, who, when: off[i] ? when + ' Removed by you.' : when, fg: off[i] ? '#5a636b' : '#14171a', line: off[i] ? 'line-through' : 'none', act: off[i] ? 'Put back' : 'Remove', tap: () => this.setState({ off: { ...off, [i]: !off[i] } }) })) }; }
+}
+</script>
+</body>
+</html>
