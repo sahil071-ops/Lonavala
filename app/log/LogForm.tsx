@@ -21,6 +21,8 @@ export type LogProps = {
   backHref: string;
   backLabel: string;
   saveLabel: string;
+  /** Shown above the form, such as the organiser's team picker. */
+  above?: React.ReactNode;
 };
 
 type Single = { style?: Style; extra?: boolean };
@@ -111,6 +113,7 @@ export function LogForm(p: LogProps) {
       </div>
 
       <div style={{ flex: 1, padding: multi ? "12px 16px 16px" : "14px 16px 16px", display: "flex", flexDirection: "column", gap: multi ? 10 : 12 }}>
+        {p.above}
         {p.closed && <p className="error" style={{ margin: 0 }}>{p.closed}</p>}
         {multi ? (
           <Pitches {...p} cells={cells} setCells={setCells} brush={brush} setBrush={setBrush} preview={preview} />

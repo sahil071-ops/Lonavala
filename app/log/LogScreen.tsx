@@ -39,8 +39,13 @@ function LogView({ snap }: { snap: Snapshot }) {
   }
   const { route, crag } = found;
 
+  // Where to go after saving: organisers fixing climbs go back to that list.
+  const fromFix = sp.get("from") === "fix" && viewer.role === "organiser";
+  // Organisers can log for any team. Everyone else logs for their own.
+  const pickedTeam = viewer.role === "organiser" && !editing ? state.teams.find((t) => t.id === sp.get("team")) : undefined;
+
   // You, then your teammates. Editing keeps the climb's own team.
-  const teamId = serverEdit ? serverEdit.team_id : viewer.team_id;
+  const teamId = serverEdit ? serverEdit.team_id : pickedTeam ? pickedTeam.id : viewer.team_id;
   const team = state.climbers
     .filter((c) => (teamId ? c.team_id === teamId : c.id === viewer.id))
     .sort((a, b) => (a.id === viewer.id ? -1 : b.id === viewer.id ? 1 : a.name.localeCompare(b.name)));
@@ -67,20 +72,20 @@ function LogView({ snap }: { snap: Snapshot }) {
       const check = checkClimb(state, viewer, { results: inputs }, new Date(), serverEdit);
       if (!check.ok) return check.error;
       await enqueue({ client_id: newId(), kind: "edit", url: `/api/climbs/${serverEdit.id}`, method: "PUT", body: { results: inputs }, climb_id: serverEdit.id, label: `Change to ${route.name}` });
-      router.push("/me");
+      router.push(fromFix ? "/organise/climbs" : "/me");
       return null;
     }
     const body = { client_id: clientId.current, route_id: route.id, climbed_at: new Date().toISOString(), results: inputs };
     const check = checkClimb(state, viewer, body, new Date());
     if (!check.ok) return check.error;
     await enqueue({ client_id: body.client_id, kind: "log", url: "/api/climbs", method: "POST", body, label: route.name });
-    router.push(`/logged?c=${body.client_id}`);
+    router.push(teamId === viewer.team_id ? `/logged?c=${body.client_id}` : "/organise/climbs");
     return null;
   }
 
   return (
     <LogForm
-      key={`${route.id}:${editId ?? pendingId ?? "new"}`}
+      key={`${route.id}:${editId ?? pendingId ?? "new"}:${teamId ?? ""}`}
       viewerId={viewer.id}
       scoring={state.event.scoring}
       crag={{ ...crag, routes: [route] }}
@@ -90,8 +95,26 @@ function LogView({ snap }: { snap: Snapshot }) {
       grade={hardestGrade(state.event.scoring, route)}
       closed={closed}
       onSubmit={onSubmit}
-      backHref={editing ? "/me" : `/?crag=${crag.slug}&route=${route.number}`}
-      backLabel={editing ? "Back to my climbs" : "Back to the wall"}
+      backHref={fromFix ? "/organise/climbs" : editing ? "/me" : `/?crag=${crag.slug}&route=${route.number}`}
+      backLabel={fromFix ? "Back to climbs" : editing ? "Back to my climbs" : "Back to the wall"}
+      above={viewer.role === "organiser" && !editing && state.teams.length > 0 ? (
+        <label className="field-label" style={{ fontSize: 16 }}>
+          Logging for
+          <select
+            className="field"
+            value={teamId ?? ""}
+            onChange={(e) => {
+              const q = new URLSearchParams(sp.toString());
+              if (e.target.value && e.target.value !== viewer.team_id) q.set("team", e.target.value);
+              else q.delete("team");
+              router.replace(`/log?${q.toString()}`);
+            }}
+          >
+            {!viewer.team_id && <option value="">Just you</option>}
+            {state.teams.map((t) => <option key={t.id} value={t.id}>{t.id === viewer.team_id ? `${t.name} (your team)` : t.name}</option>)}
+          </select>
+        </label>
+      ) : null}
       saveLabel={editing ? "Save changes" : "Log climb"}
     />
   );

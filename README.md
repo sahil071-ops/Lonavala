@@ -4,7 +4,7 @@ A private web app for one climbing weekend at three crags near Lonavala. The spe
 
 ## What's built
 
-Phases 1 and 2 are done:
+Phases 1 to 3 are done:
 
 - Scoring in `lib/scoring.ts`, shared by the server and the phone. All 21 cases in `seed/score-tests.json` pass, plus tests for the cap, onsight, ranks, codes, the logging window and the after-log wording.
 - Schema and database functions in `supabase/migrations/`.
@@ -13,7 +13,18 @@ Phases 1 and 2 are done:
 - Leaderboard with teams, climbers and each team's last check-in, refreshed every 20 seconds while visible. Check-in screen.
 - Works with no signal: an installable PWA, a cached copy of the event, and an outbox for climbs, edits, removals and check-ins.
 
-Not built yet (phase 3): Organise, People and codes, Routes and scoring, line drawing, Fix climbs, lock, export. Until then, codes come from the command-line scripts and the event name, dates and deadline are set in the Supabase table editor.
+- Organise (from My climbs, organisers only):
+  - Lock and reopen the results. Locked means nobody can log, change or remove a climb, organisers included.
+  - People and codes: add teams and climbers, rename, move or delete them, and send a code by WhatsApp. A code shows once. Send code, Resend and New code all make a fresh one, cancel the old one and sign that person out. A climber with climbs can't be deleted.
+  - Routes and scoring: crag multiplier, open or close a route, add or change a route, replace a wall photo, draw a route's line, bolts and number by tapping the photo, and edit points per grade. Scores are worked out from the climbs every time, so any change rescores everything at once.
+  - Climbs: every climb, newest first, with Edit, Remove and Put back, and a hint when the same people log the same route twice within 30 minutes.
+  - Dates and name, including the logging deadline (India time).
+  - Export climbs as a CSV (cells that look like formulas are made safe) or everything as JSON.
+  - Organisers can log for any team: the log screen has a "Logging for" picker.
+- Every organiser endpoint checks the role on the server and writes to `audit_log`.
+- A replaced wall photo is shrunk on the phone to 2000 px (which also drops its location data), stored in the `photos` table and served at `/photos/<id>` to signed-in people only.
+
+Organiser screens need signal: they save straight to the server and say so if there's none. Fixing climbs goes through the outbox like any other edit.
 
 ## No signal
 
@@ -34,7 +45,7 @@ Not built yet (phase 3): Organise, People and codes, Routes and scoring, line dr
 ## Set up Supabase (Mumbai)
 
 1. Make a project in the Mumbai region (`ap-south-1`).
-2. Run the files in `supabase/migrations/` in order (`0001`, `0002`, `0003`) in the SQL editor (or `supabase db push` if you use the CLI).
+2. Run the files in `supabase/migrations/` in order (`0001` to `0004`) in the SQL editor (or `supabase db push` if you use the CLI).
 3. Copy the project URL and a secret key (Project settings > API keys).
 
 ## Set up Vercel

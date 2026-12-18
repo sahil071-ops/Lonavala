@@ -85,7 +85,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheFirst(STATIC, req));
     return;
   }
-  if (url.pathname.startsWith("/walls/")) {
+  if (url.pathname.startsWith("/walls/") || url.pathname.startsWith("/photos/")) {
     event.respondWith(staleWhileRevalidate(PHOTOS, req));
     return;
   }

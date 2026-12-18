@@ -1,5 +1,6 @@
 "use client";
 import { useMemo } from "react";
+import Link from "next/link";
 import { AppGate } from "@/components/AppGate";
 import { Nav } from "@/components/Nav";
 import { OutboxBar } from "@/components/OutboxBar";
@@ -96,6 +97,11 @@ function MeView({ snap }: { snap: Snapshot }) {
       </div>
       <div style={{ flex: 1, padding: "14px 16px", display: "flex", flexDirection: "column", gap: 14 }}>
         <p style={{ margin: 0, fontWeight: 600 }}>Signed in as {viewer.name}</p>
+        {viewer.role === "organiser" && (
+          <Link href="/organise" style={{ flex: "none", minHeight: 48, padding: "0 14px", border: "2px solid var(--ink)", borderRadius: 10, textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 17, fontWeight: 700 }}>
+            <span>Organise the weekend</span><span style={{ fontWeight: 500, color: "var(--grey)" }}>Only you see this</span>
+          </Link>
+        )}
         {state.crags.map((c) => {
           const open = c.routes.filter((r) => r.is_open);
           const n = open.filter((r) => done.has(r.id)).length;

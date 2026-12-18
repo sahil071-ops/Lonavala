@@ -73,3 +73,32 @@ export function checkinLine(c: { place: string; direction: "arrived" | "left"; a
   const t = kolkataTime.format(new Date(c.at)).toLowerCase();
   return `${c.direction === "arrived" ? "At" : "Left"} ${c.place}, ${t}${c.note ? `. ${c.note}` : ""}`;
 }
+
+/** An ISO time as the value of a datetime-local input, in India time. */
+export function toIstInput(iso: string | null): string {
+  if (!iso) return "";
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(new Date(iso)).map((p) => [p.type, p.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
+/** A datetime-local value read as India time (UTC+5:30, no daylight saving). */
+export function fromIstInput(v: string): string {
+  return v ? new Date(`${v}:00+05:30`).toISOString() : "";
+}
+
+/** "Dev, lead; Isha, top-rope twice" or "you, 3 pitches", for the organiser's climb list. */
+export function whoAndHow(climb: Pick<Climb, "results">, climbers: Climber[], viewerId: string, multi: boolean): string {
+  const names = new Map(climbers.map((c) => [c.id, c.name]));
+  return climb.results
+    .map((r) => {
+      const who = r.climber_id === viewerId ? "you" : names.get(r.climber_id) ?? "someone";
+      if (multi) return `${who}, ${r.pitches.length} ${r.pitches.length === 1 ? "pitch" : "pitches"}`;
+      const style = r.style === "lead" ? (r.onsight ? "onsight" : "lead") : "top-rope";
+      const laps = r.laps === 2 ? " twice" : r.laps > 2 ? ` ${r.laps} times` : "";
+      return `${who}, ${style}${laps}${r.rested ? ", one rest" : ""}`;
+    })
+    .join("; ");
+}

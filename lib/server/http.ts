@@ -28,3 +28,22 @@ export async function context(): Promise<{ viewer: Viewer; state: EventState } |
   if (!state || state.event.id !== viewer.event_id) return { error: fail(409, "No event") };
   return { viewer, state };
 }
+
+/** Signed in as an organiser. Everything under /api/admin uses this. */
+export async function organiserContext(): Promise<{ viewer: Viewer; state: EventState } | { error: NextResponse }> {
+  const c = await context();
+  if ("error" in c) return c;
+  if (c.viewer.role !== "organiser") return { error: fail(403, "Only the organiser can do that") };
+  return c;
+}
+
+/** Run a database change; turn a refusal raised in SQL into a 409 with its message. */
+export async function dbWrite<T>(fn: () => Promise<T>): Promise<{ ok: true; value: T } | { ok: false; error: NextResponse }> {
+  try {
+    return { ok: true, value: await fn() };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message.replace(/^[a-z_]+: /, "") : "Couldn't save";
+    if (/duplicate key/.test(msg)) return { ok: false, error: fail(409, "That name or number is already taken") };
+    return { ok: false, error: fail(409, msg) };
+  }
+}
