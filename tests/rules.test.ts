@@ -35,3 +35,26 @@ describe("logging window", () => {
     expect(loggingClosedReason(ev({ logging_deadline: null }), at("2030-01-01T00:00:00Z"), at("2030-01-01T00:00:00Z"), climber)).toBeNull();
   });
 });
+
+import { checkCheckin } from "../lib/rules";
+
+describe("check-in", () => {
+  const state = { teams: [{ id: "t", name: "A" }, { id: "u", name: "B" }], crags: [] } as unknown as Parameters<typeof checkCheckin>[0];
+  const now = new Date("2027-01-10T10:00:00Z");
+  const body = { client_id: "11111111-1111-4111-8111-111111111111", team_id: "t", place: "Waghdhundi", direction: "arrived" };
+  it("climbers check in their own team only", () => {
+    expect(checkCheckin(state, climber, body, now).ok).toBe(true);
+    expect(checkCheckin(state, climber, { ...body, team_id: "u" }, now).ok).toBe(false);
+    expect(checkCheckin(state, organiser, { ...body, team_id: "u" }, now).ok).toBe(true);
+  });
+  it("keeps the phone's time but never a future one", () => {
+    const r = checkCheckin(state, climber, { ...body, at: "2027-01-10T09:00:00Z" }, now);
+    expect(r.ok && r.value.at).toBe("2027-01-10T09:00:00.000Z");
+    const f = checkCheckin(state, climber, { ...body, at: "2027-01-10T11:00:00Z" }, now);
+    expect(f.ok && f.value.at).toBe(now.toISOString());
+  });
+  it("is allowed after the lock: it never affects the score", () => {
+    const locked = { ...state, event: { locked_at: "2027-01-01T00:00:00Z" } } as typeof state;
+    expect(checkCheckin(locked, climber, body, now).ok).toBe(true);
+  });
+});

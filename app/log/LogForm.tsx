@@ -1,13 +1,11 @@
 "use client";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { BackIcon } from "@/components/Icons";
 import { formatPoints, type PitchKind, type ScoringConfig, type Style } from "@/lib/scoring";
 import type { Climb, ClimbResult, Climber, Crag } from "@/lib/standings";
 import type { ResultInput } from "@/lib/rules";
-import { newId } from "@/lib/ids";
-import { previewPoints } from "./preview";
+import { previewPoints } from "@/lib/preview";
 
 export type LogProps = {
   viewerId: string;
@@ -18,6 +16,11 @@ export type LogProps = {
   editing: Climb | null;
   grade: string;
   closed: string | null;
+  /** Save it (queue it). Returns an error to show, or null. */
+  onSubmit: (inputs: ResultInput[]) => Promise<string | null>;
+  backHref: string;
+  backLabel: string;
+  saveLabel: string;
 };
 
 type Single = { style?: Style; extra?: boolean };
@@ -25,8 +28,6 @@ type Single = { style?: Style; extra?: boolean };
 export function LogForm(p: LogProps) {
   const route = p.crag.routes[0];
   const multi = route.pitches.length > 1;
-  const router = useRouter();
-  const clientId = useRef(newId());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -84,30 +85,18 @@ export function LogForm(p: LogProps) {
     }
     setBusy(true);
     setError("");
-    try {
-      const res = p.editing
-        ? await fetch(`/api/climbs/${p.editing.id}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ results: inputs }) })
-        : await fetch("/api/climbs", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ client_id: clientId.current, route_id: route.id, climbed_at: new Date().toISOString(), results: inputs }),
-          });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error ?? "Couldn't save. Try again.");
-      router.push(p.editing ? "/me" : `/logged/${body.id}`);
-      router.refresh();
-    } catch (e) {
-      setError(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "No signal. Nothing was saved. Try again.");
+    const err = await p.onSubmit(inputs);
+    if (err) {
+      setError(err);
       setBusy(false);
     }
   }
 
-  const backHref = `/?crag=${p.crag.slug}&route=${route.number}`;
 
   return (
     <main className="screen">
       <div className="top" style={{ paddingTop: 8, gap: multi ? 6 : 8 }}>
-        <Link href={p.editing ? "/me" : backHref} className="back"><BackIcon />{p.editing ? "Back to my climbs" : "Back to the wall"}</Link>
+        <Link href={p.backHref} className="back"><BackIcon />{p.backLabel}</Link>
         {multi ? (
           <>
             <h1 className="cond" style={{ fontSize: 40, lineHeight: 0.95 }}>{route.name}</h1>
@@ -145,7 +134,7 @@ export function LogForm(p: LogProps) {
                       {s.style === "toprope" ? "One rest" : "Onsight"}
                     </button>
                   </div>
-                  {s.style && pv?.notes.map((n) => <div key={n} className="note-small">{n}</div>)}
+                  {s.style && pv?.notes.map((n: string) => <div key={n} className="note-small">{n}</div>)}
                 </div>
               );
             })}
@@ -172,7 +161,7 @@ export function LogForm(p: LogProps) {
           <div style={{ fontSize: 15, fontWeight: 600, marginTop: 6 }}>points for the team</div>
         </div>
         <button className="btn btn-ink" onClick={submit} disabled={busy || !!p.closed}>
-          {busy ? "Saving…" : p.editing ? "Save changes" : "Log climb"}
+          {busy ? "Saving…" : p.saveLabel}
         </button>
       </div>
     </main>

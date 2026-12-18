@@ -3,24 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ListIcon, MountainIcon } from "@/components/Icons";
 import type { Point } from "@/lib/standings";
-
-export type WallRoute = {
-  id: string;
-  number: number;
-  name: string;
-  grade: string;
-  points: string;
-  meta: string;
-  warning: string;
-  isOpen: boolean;
-  multi: boolean;
-  line: Point[] | null;
-  bolts: Point[];
-  tag: Point | null;
-  done: boolean;
-};
-
-export type WallCrag = { slug: string; name: string; photo: string | null; routes: WallRoute[] };
+import type { WallCrag, WallRoute } from "@/lib/views";
 
 // The design draws the wall 540 units high; strokes are in those units.
 const VH = 540;
@@ -186,7 +169,7 @@ function RouteInfo({ route, loggingOpen }: { route: WallRoute; loggingOpen: bool
         </div>
       </div>
       {canLog ? (
-        <Link href={`/log/${route.id}`} className="btn btn-blue" style={{ height: 50, fontSize: 19 }}>
+        <Link href={`/log?route=${route.id}`} className="btn btn-blue" style={{ height: 50, fontSize: 19 }}>
           {route.done ? "Log another lap" : "Log this climb"}
         </Link>
       ) : (

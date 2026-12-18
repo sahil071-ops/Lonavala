@@ -11,7 +11,8 @@ export const SESSION_COOKIE = "sid";
 const SESSION_DAYS = 60;
 const MAX_ATTEMPTS = 10;
 
-export type Viewer = { id: string; name: string; role: "climber" | "organiser"; team_id: string | null; event_id: string };
+import type { Viewer } from "../standings";
+export type { Viewer };
 
 function tokenHash(token: string) {
   return createHash("sha256").update(token).digest("hex");

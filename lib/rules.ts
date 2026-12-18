@@ -118,3 +118,31 @@ export function checkRemove(state: EventState, actor: Actor, climb: Climb, now: 
   }
   return loggingClosedReason(state.event, now, new Date(climb.climbed_at), actor);
 }
+
+export const BASE_CAMP = "Base camp";
+
+/** Places a team can check in at: every crag, then base camp. */
+export function checkinPlaces(state: Pick<EventState, "crags">): string[] {
+  return [...state.crags.map((c) => c.name), BASE_CAMP];
+}
+
+export type CheckinInput = { client_id: string; team_id: string; place: string; direction: "arrived" | "left"; note?: string; at?: string };
+
+export type CheckedCheckin = { ok: true; value: Required<CheckinInput> } | { ok: false; status: number; error: string };
+
+/** Check-ins never affect the score, so they're allowed whatever the deadline or lock. */
+export function checkCheckin(state: EventState, actor: Actor, input: unknown, now: Date): CheckedCheckin {
+  const bad = (error: string, status = 400): CheckedCheckin => ({ ok: false, status, error });
+  const b = (input ?? {}) as Partial<CheckinInput>;
+  if (typeof b.client_id !== "string" || !UUID.test(b.client_id)) return bad("Missing client id");
+  if (!state.teams.some((t) => t.id === b.team_id)) return bad("Unknown team");
+  if (actor.role !== "organiser" && b.team_id !== actor.team_id) return bad("You can only check in your own team", 403);
+  const place = typeof b.place === "string" ? b.place.trim() : "";
+  if (!place || place.length > 60) return bad("Pick a place");
+  if (b.direction !== "arrived" && b.direction !== "left") return bad("Say whether you arrived or left");
+  const note = typeof b.note === "string" ? b.note.trim().slice(0, 140) : "";
+  // The phone's time, so a check-in sent late keeps its real time. Never in the future.
+  let at = b.at ? new Date(b.at) : now;
+  if (Number.isNaN(at.getTime()) || at > now) at = now;
+  return { ok: true, value: { client_id: b.client_id, team_id: b.team_id!, place, direction: b.direction, note, at: at.toISOString() } };
+}

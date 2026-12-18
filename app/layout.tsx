@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
   appleWebApp: { capable: true, title: "Climbs", statusBarStyle: "black" },
   formatDetection: { telephone: false },
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icons/favicon-48.png", apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

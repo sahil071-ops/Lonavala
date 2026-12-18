@@ -54,6 +54,8 @@ export type Climb = {
   results: ClimbResult[];
 };
 
+export type Viewer = { id: string; name: string; role: "climber" | "organiser"; team_id: string | null; event_id: string };
+
 export type Climber = { id: string; name: string; role: "climber" | "organiser"; team_id: string | null };
 export type Team = { id: string; name: string };
 
@@ -67,6 +69,17 @@ export type EventInfo = {
   scoring: ScoringConfig;
 };
 
+export type Checkin = {
+  id: string;
+  team_id: string;
+  climber_id: string;
+  place: string;
+  direction: "arrived" | "left";
+  note: string;
+  at: string;
+  client_id: string;
+};
+
 export type EventState = {
   now: string;
   event: EventInfo;
@@ -74,6 +87,8 @@ export type EventState = {
   climbers: Climber[];
   crags: Crag[];
   climbs: Climb[];
+  /** Newest first. */
+  checkins: Checkin[];
 };
 
 export type ClimberStanding = Climber & { points: number; routesDone: number; rank: number };

@@ -11,6 +11,7 @@ export function previewPoints(scoring: ScoringConfig, crag: Crag, team: Climber[
     climbers: team,
     crags: [crag],
     climbs,
+    checkins: [],
   };
   const routeId = crag.routes[0].id;
   const before = computeStandings(state, { exclude: editing?.id });

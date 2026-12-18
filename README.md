@@ -4,18 +4,25 @@ A private web app for one climbing weekend at three crags near Lonavala. The spe
 
 ## What's built
 
-Phase 1 (core) is done:
+Phases 1 and 2 are done:
 
 - Scoring in `lib/scoring.ts`, shared by the server and the phone. All 21 cases in `seed/score-tests.json` pass, plus tests for the cap, onsight, ranks, codes, the logging window and the after-log wording.
 - Schema and database functions in `supabase/migrations/`.
 - Sign-in by code or `/join#CODE` link, 60-day sessions, 10 attempts per IP per 10 minutes.
 - Wall, list view, single-pitch log, multi-pitch log, after-you-log (with Undo and Share), My climbs (with Edit, Remove and Put back).
-- A basic leaderboard (teams and climbers, refreshes every 20 seconds). Check-ins come in phase 2.
+- Leaderboard with teams, climbers and each team's last check-in, refreshed every 20 seconds while visible. Check-in screen.
+- Works with no signal: an installable PWA, a cached copy of the event, and an outbox for climbs, edits, removals and check-ins.
 
-Not built yet:
+Not built yet (phase 3): Organise, People and codes, Routes and scoring, line drawing, Fix climbs, lock, export. Until then, codes come from the command-line scripts and the event name, dates and deadline are set in the Supabase table editor.
 
-- Phase 2: check-in, the offline outbox and the installable PWA. Right now a climb logged with no signal shows an error and nothing is saved.
-- Phase 3: Organise, People and codes, Routes and scoring, line drawing, Fix climbs, lock, export. Until then, codes come from the command-line scripts and the event name, dates and deadline are set in the Supabase table editor.
+## No signal
+
+- Every screen is a static page that draws itself from the phone's copy of the event (`/api/state`, kept in IndexedDB). The service worker (`app/sw.js/route.ts`) caches those pages, the scripts and the wall photos. It only registers in production builds.
+- Climbs, edits, removals and check-ins go into an IndexedDB outbox first (`lib/client/store.ts`), each with a UUID made on the phone, then get sent in order. The server treats a repeated UUID as the same climb, so a retry never saves twice.
+- It retries on reconnect, on return to the tab, after 5, 10, 20, 40 and 60 seconds, and on Try again.
+- A waiting climb is never shown as saved. The after-log screen says "Waiting to send" and calls its points a preview. If the server refuses one, the reason shows and it stays until discarded.
+- Undo on a waiting climb drops it from the outbox. Undo on a saved one queues a removal.
+- The phone needs to open the app once with signal (after signing in) before it works offline.
 
 ## How it fits together
 
@@ -27,7 +34,7 @@ Not built yet:
 ## Set up Supabase (Mumbai)
 
 1. Make a project in the Mumbai region (`ap-south-1`).
-2. Run `supabase/migrations/0001_schema.sql`, then `0002_api.sql`, in the SQL editor (or `supabase db push` if you use the CLI).
+2. Run the files in `supabase/migrations/` in order (`0001`, `0002`, `0003`) in the SQL editor (or `supabase db push` if you use the CLI).
 3. Copy the project URL and a secret key (Project settings > API keys).
 
 ## Set up Vercel

@@ -3,27 +3,25 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { fitLine } from "@/lib/line";
+import { discard, enqueue } from "@/lib/client/store";
+import { newId } from "@/lib/ids";
 import type { Point } from "@/lib/standings";
 
 type Share = { points: string; route: string; desc: string; done: string; line: Point[] | null };
 
-export function LoggedActions({ climbId, removed, logHref, share }: { climbId: string; removed: boolean; logHref: string; share: Share }) {
+type Props = { clientId: string; climbId: string | null; pending: boolean; refused: boolean; removed: boolean; routeName: string; logHref: string; share: Share };
+
+export function LoggedActions({ clientId, climbId, pending, refused, removed, routeName, logHref, share }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  // A climb still waiting just leaves the outbox. A saved one gets a removal, which also waits for signal if need be.
   async function undo() {
     setBusy(true);
-    setError("");
-    const res = await fetch(`/api/climbs/${climbId}/removed`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ removed: true }) }).catch(() => null);
-    if (res?.ok) {
-      router.replace(logHref);
-      router.refresh();
-      return;
-    }
-    const body = await res?.json().catch(() => ({}));
-    setError(body?.error ?? "No signal. The climb still counts. Try again.");
-    setBusy(false);
+    if (pending) await discard(clientId);
+    else if (climbId) await enqueue({ client_id: newId(), kind: "remove", url: `/api/climbs/${climbId}/removed`, method: "POST", body: { removed: true }, climb_id: climbId, label: `Undo ${routeName}` });
+    router.replace(logHref);
   }
 
   async function shareImage() {
@@ -50,12 +48,12 @@ export function LoggedActions({ climbId, removed, logHref, share }: { climbId: s
   return (
     <>
       {error && <p role="alert" className="error" style={{ margin: 0 }}>{error}</p>}
-      {!removed && <button className="btn btn-yellow" style={{ marginTop: "auto" }} onClick={shareImage}>Share on WhatsApp</button>}
-      <div style={{ marginTop: removed ? "auto" : 0, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
+      {!removed && !pending && <button className="btn btn-yellow" style={{ marginTop: "auto" }} onClick={shareImage}>Share on WhatsApp</button>}
+      <div style={{ marginTop: removed || pending ? "auto" : 0, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
         {removed ? (
           <Link href={logHref} className="btn btn-outline-light">Log it again</Link>
         ) : (
-          <button className="btn btn-outline-light" onClick={undo} disabled={busy}>{busy ? "Undoing…" : "Undo"}</button>
+          <button className="btn btn-outline-light" onClick={undo} disabled={busy}>{busy ? "Undoing…" : refused ? "Discard" : "Undo"}</button>
         )}
         <Link href="/board" className="btn btn-outline-light">See the board</Link>
       </div>
