@@ -1,0 +1,113 @@
+# Climbing weekend
+
+A private web app for one climbing weekend at three crags near Lonavala. The spec is `docs/SPEC.md` and the approved screens are in `docs/design/`.
+
+## What's built
+
+Phase 1 (core) is done:
+
+- Scoring in `lib/scoring.ts`, shared by the server and the phone. All 21 cases in `seed/score-tests.json` pass, plus tests for the cap, onsight, ranks, codes, the logging window and the after-log wording.
+- Schema and database functions in `supabase/migrations/`.
+- Sign-in by code or `/join#CODE` link, 60-day sessions, 10 attempts per IP per 10 minutes.
+- Wall, list view, single-pitch log, multi-pitch log, after-you-log (with Undo and Share), My climbs (with Edit, Remove and Put back).
+- A basic leaderboard (teams and climbers, refreshes every 20 seconds). Check-ins come in phase 2.
+
+Not built yet:
+
+- Phase 2: check-in, the offline outbox and the installable PWA. Right now a climb logged with no signal shows an error and nothing is saved.
+- Phase 3: Organise, People and codes, Routes and scoring, line drawing, Fix climbs, lock, export. Until then, codes come from the command-line scripts and the event name, dates and deadline are set in the Supabase table editor.
+
+## How it fits together
+
+- The phone only talks to our Next.js server. The server calls Supabase with the secret key, and only through Postgres functions (`supabase.rpc(...)`), so each page is one round trip and a climb is written in one transaction.
+- Every table has row level security on with no policies, and the functions are revoked from `anon` and `authenticated`, so the public key reads nothing.
+- Scores are never stored. Each request loads the event with `event_state()` and scores it in `lib/standings.ts`.
+- Climbs are never deleted. Removing one sets `removed_at`. Every log, edit, remove and put back goes in `audit_log`.
+
+## Set up Supabase (Mumbai)
+
+1. Make a project in the Mumbai region (`ap-south-1`).
+2. Run `supabase/migrations/0001_schema.sql`, then `0002_api.sql`, in the SQL editor (or `supabase db push` if you use the CLI).
+3. Copy the project URL and a secret key (Project settings > API keys).
+
+## Set up Vercel
+
+`vercel.json` pins functions to Mumbai (`bom1`) and adds a daily keep-alive cron job.
+
+Set these environment variables (see `.env.example`):
+
+| Name | What |
+|---|---|
+| `SUPABASE_URL` | Project URL |
+| `SUPABASE_SECRET_KEY` | Secret key. Server only |
+| `CODE_PEPPER` | Long random string. Changing it cancels every code |
+| `CRON_SECRET` | Random string. Vercel sends it to `/api/cron/keepalive` |
+| `APP_URL` | For example `https://climbs.example.com`, no trailing slash |
+
+Make random values with:
+
+```bash
+openssl rand -base64 32
+```
+
+Free Supabase projects pause after a week without use. The cron job runs one query a day to stop that, but open the app the day before the event to check.
+
+## Load the routes and make the first organiser
+
+Put the same variables in `.env.local`, then:
+
+```bash
+npm install
+```
+
+```bash
+npm run db:seed -- --name "Lonavala climbing weekend"
+```
+
+```bash
+npm run organiser:create -- --name "Sahil" --team "Your team name"
+```
+
+The last command prints one code and a `/join#...` link. Only a hash of the code is stored, so it can't be shown again. `--team` is optional; with it you can log for teammates once they exist.
+
+## Run it locally
+
+You need Postgres 16. The app expects a Supabase-style REST endpoint, so `scripts/local-rest.ts` stands in for one, serving only the `rpc` calls this app makes.
+
+```bash
+psql -c "create database climbs"
+```
+
+```bash
+for f in supabase/migrations/*.sql; do psql postgres://localhost/climbs -v ON_ERROR_STOP=1 -f "$f"; done
+```
+
+```bash
+DATABASE_URL=postgres://localhost/climbs npm run dev:rest
+```
+
+With `.env.local` pointing at it (`SUPABASE_URL=http://localhost:54321`, `SUPABASE_SECRET_KEY=dev-secret`), in another terminal:
+
+```bash
+npm run db:seed && npm run organiser:create -- --name "Sahil" --team "Test team"
+```
+
+```bash
+npm run dev:fake-teams
+```
+
+```bash
+npm run dev
+```
+
+`dev:fake-teams` adds three teams of obviously fake climbers and prints their links. It refuses to run unless `SUPABASE_URL` is a local address.
+
+## Tests
+
+```bash
+npm test
+```
+
+```bash
+npm run typecheck
+```
