@@ -38,14 +38,14 @@ Organiser screens need signal: they save straight to the server and say so if th
 ## How it fits together
 
 - The phone only talks to our Next.js server. The server calls Supabase with the secret key, and only through Postgres functions (`supabase.rpc(...)`), so each page is one round trip and a climb is written in one transaction.
-- Every table has row level security on with no policies, and the functions are revoked from `anon` and `authenticated`, so the public key reads nothing.
+- Every table has row level security on with no policies, and the tables and functions are revoked from `anon` and `authenticated`, so the public key reads nothing. `0005_grants.sql` gives `service_role` the table rights it needs, for projects made with "automatically expose new tables" turned off.
 - Scores are never stored. Each request loads the event with `event_state()` and scores it in `lib/standings.ts`.
 - Climbs are never deleted. Removing one sets `removed_at`. Every log, edit, remove and put back goes in `audit_log`.
 
 ## Set up Supabase (Mumbai)
 
 1. Make a project in the Mumbai region (`ap-south-1`).
-2. Run the files in `supabase/migrations/` in order (`0001` to `0004`) in the SQL editor (or `supabase db push` if you use the CLI).
+2. Run the files in `supabase/migrations/` in order (`0001` to `0005`) in the SQL editor (or `supabase db push` if you use the CLI).
 3. Copy the project URL and a secret key (Project settings > API keys).
 
 ## Set up Vercel
@@ -65,14 +65,14 @@ Set these environment variables (see `.env.example`):
 Make random values with:
 
 ```bash
-openssl rand -base64 32
+openssl rand -hex 32
 ```
 
 Free Supabase projects pause after a week without use. The cron job runs one query a day to stop that, but open the app the day before the event to check.
 
 ## Load the routes and make the first organiser
 
-Put the same variables in `.env.local`, then:
+Put the same `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `CODE_PEPPER` and `APP_URL` in `.env.local` (it's in `.gitignore`). `CODE_PEPPER` must be the same as in Vercel, or the printed code won't work on the live site. Then:
 
 ```bash
 npm install
